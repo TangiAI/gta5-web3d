@@ -1,0 +1,65 @@
+# ==============================================================================
+# GTA 5 Web3D — 日期 / 时间 / 天气日程配置文件 (UTF-8 Plain-Text Schedule)
+# ==============================================================================
+# 修改本文件后，无需重启服务器，直接在网页底部点击「重载文本表」即可实时生效！
+#
+# 【列格式说明】（各列用空格或 Tab 分隔，# 开头为注释行）
+#   第 1 列 DATE       : 具体日期 YYYY-MM-DD（如 2026-11-18）或年度通配 *-MM-DD，或全局通配 *
+#   第 2 列 TIME_RANGE : 当日时间段 HH:MM-HH:MM（支持 24 小时制，如 06:00-09:30，24:00 表示午夜结束）
+#   第 3 列 WEATHER    : GTA 5 原生天气预设名称（见下方列表）
+#   第 4+列 OVERRIDES  : 可选覆盖参数，格式 key=value（可写多个，空格分隔；省略表示使用原生数值）
+#
+# 【支持的 WEATHER 名称】（来自 GTA 5 原生 weather.xml）
+#   EXTRASUNNY  晴空万里（强日光、低云量、通透视野）
+#   CLEAR       晴朗微云（标准洛杉矶晴天）
+#   CLOUDS      多云（明显云层漂移）
+#   OVERCAST    阴天（高云量、柔和散射光）
+#   FOGGY       大雾（浓重海雾与远景雾效）
+#   SMOG        都市雾霾（偏暖黄灰的洛杉矶城市烟霾）
+#   CLEARING    雨后初晴（残云、湿润光泽与微雨过渡）
+#   RAIN        中到大雨（雨幕粒子、乌云、湿润水面波浪）
+#   THUNDER     雷暴雨（强降雨、高频闪电闪烁、厚重雷云与大浪）
+#   NEUTRAL     中性测试光照
+#   SNOW / BLIZZARD / SNOWLIGHT / XMAS / HALLOWEEN（特殊季节/节日天气）
+#
+# 【可选 OVERRIDES 参数】（可自由组合用来精确调节雨势/阴天厚薄/雷暴频率）
+#   rainIntensity=<数值>  降雨程度与雨丝密度：0.0=无雨, 0.25=毛毛细雨, 0.75=中雨, 1.2=大雨, 1.8=倾盆暴雨
+#   cloudCover=<数值>     阴天/云层厚度：0.15=稀疏薄云, 0.50=多云, 0.80=阴天厚云, 1.15=乌云压顶
+#   lightningRate=<数值>  打雷闪电频率：0.0=不打雷, 0.4=偶尔远雷, 1.0=正常雷暴, 2.5=电闪雷鸣密集暴雷
+#   fogScale=<数值>       雾浓度倍率（默认 1.0，范围建议 0.2 ~ 3.0）
+#   sunIntensity=<数值>   太阳直射光与天光倍率（默认 1.0，范围建议 0.2 ~ 2.0，阴天压暗可设 0.45）
+#   windSpeed=<数值>      风速倍率，影响雨丝斜飞、云飘速与海浪起伏（默认 1.0）
+#   timeSpeed=<数值>      自动播放时的时间流速倍率提示（如 60 或 300）
+#
+# 【匹配优先级】
+#   1) 精确日期 (YYYY-MM-DD)  >  2) 每年同日 (*-MM-DD)  >  3) 每日通配 (*)
+#   同优先级内若存在多条重叠时段，靠后的行生效（方便在文件末尾追加临时覆盖）。
+# ==============================================================================
+
+# --- 1. 全局每日 24 小时默认作息表 (*) ---
+*           00:00-05:30   CLEAR       cloudCover=0.20 fogScale=0.90
+*           05:30-07:30   FOGGY       fogScale=1.25 cloudCover=0.45
+*           07:30-11:30   EXTRASUNNY  sunIntensity=1.10 cloudCover=0.20
+*           11:30-15:00   CLEAR       cloudCover=0.35
+*           15:00-17:30   CLOUDS      cloudCover=0.75
+*           17:30-19:30   EXTRASUNNY  sunIntensity=1.05 cloudCover=0.40
+*           19:30-24:00   CLEAR       cloudCover=0.25
+
+# --- 2. 特定日期日程示例（可在前端日期选择器切换体验或直接编辑测试） ---
+
+# 2026-11-18：清晨海雾 -> 白天全天晴空万里 -> 下午多云 -> 傍晚晚霞 -> 夜间中雨与雷暴
+2026-11-18  00:00-06:00   CLEAR       cloudCover=0.18
+2026-11-18  06:00-08:30   FOGGY       fogScale=1.30 cloudCover=0.45
+2026-11-18  08:30-16:30   EXTRASUNNY  sunIntensity=1.18 cloudCover=0.14
+2026-11-18  16:30-18:15   CLOUDS      cloudCover=0.48 sunIntensity=1.08
+2026-11-18  18:15-19:45   CLEARING    cloudCover=0.40 sunIntensity=1.15
+2026-11-18  19:45-22:00   RAIN        rainIntensity=0.85 fogScale=1.30
+2026-11-18  22:00-24:00   THUNDER     rainIntensity=1.55 lightningRate=1.50 fogScale=1.45 windSpeed=1.70
+
+# 2026-12-25：圣诞节全天浓雾与特大暴雨（示范可调小雨/阴天/高频雷暴）
+2026-12-25  00:00-10:00   FOGGY       fogScale=1.75 cloudCover=0.85
+2026-12-25  10:00-16:00   OVERCAST    cloudCover=1.10 sunIntensity=0.55 fogScale=1.35
+2026-12-25  16:00-24:00   THUNDER     rainIntensity=1.80 lightningRate=2.40 fogScale=1.60 windSpeed=2.00
+
+# 2026-07-04：盛夏独立日全天烈日晴空
+2026-07-04  00:00-24:00   EXTRASUNNY  sunIntensity=1.20 cloudCover=0.10 fogScale=0.75

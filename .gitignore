@@ -1,0 +1,32 @@
+# Extracted GTA V game data & baked Web3D build outputs (NEVER commit copyrighted assets)
+output/
+pipeline/raw_export/
+
+# Downloaded external binaries
+tools/gltfpack
+tools/gltfpack.exe
+tools/*.zip
+
+# .NET build artifacts
+extractor/bin/
+extractor/obj/
+*.user
+*.suo
+.vs/
+
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Logs & temporary files
+*.log
+*.tmp
+
+# OS metadata
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini

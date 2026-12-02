@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GTA 5 Web3D - 图集流式地图 · 原生碰撞 · 昼夜天气水体</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Top-Left Title -->
+  <div class="hud-panel title-card">
+    <h1>GTA 5 Web3D</h1>
+    <p>图集流式地图 · 原生碰撞 · 昼夜天气与动态水体</p>
+  </div>
+
+  <!-- Top-Center Environment / Time / Weather Bar -->
+  <div class="hud-panel env-panel" id="env-panel">
+    <div class="env-row">
+      <input type="date" id="env-date" class="env-date" value="2026-11-18" title="选择日期（影响太阳高度角与天气日程表匹配）" />
+      <span id="env-clock" class="env-clock">12:00</span>
+      <input type="range" id="env-time-slider" class="env-slider" min="0" max="1440" step="1" value="720" title="拖动调整 24 小时时间" />
+      <button class="btn btn-sm" id="env-play-btn" title="播放/暂停时间流逝">▶ 播放</button>
+      <div class="env-speed-group">
+        <button class="btn btn-sm btn-speed" data-speed="1" id="env-speed-1">×1</button>
+        <button class="btn btn-sm btn-speed active" data-speed="60" id="env-speed-60">×60</button>
+        <button class="btn btn-sm btn-speed" data-speed="300" id="env-speed-300">×300</button>
+      </div>
+    </div>
+    <div class="env-row">
+      <button class="btn btn-sm active" id="env-mode-schedule" title="由 output/config/weather_schedule.txt 自动驱动">日程表驱动</button>
+      <button class="btn btn-sm btn-weather" data-weather="EXTRASUNNY" title="EXTRASUNNY">晴空万里</button>
+      <button class="btn btn-sm btn-weather" data-weather="CLEAR" title="CLEAR">晴朗</button>
+      <button class="btn btn-sm btn-weather" data-weather="CLOUDS" title="CLOUDS">多云</button>
+      <button class="btn btn-sm btn-weather" data-weather="OVERCAST" title="OVERCAST">阴天</button>
+      <button class="btn btn-sm btn-weather" data-weather="FOGGY" title="FOGGY">大雾</button>
+      <button class="btn btn-sm btn-weather" data-weather="RAIN" title="RAIN">下雨</button>
+      <button class="btn btn-sm btn-weather" data-weather="THUNDER" title="THUNDER">雷暴</button>
+      <button class="btn btn-sm btn-reload" id="env-reload-btn" title="无缓存重新读取 weather_schedule.txt">重载文本表</button>
+    </div>
+    <div class="env-row env-intensity-row">
+      <label class="env-select-wrap" title="调节雾浓度（覆盖当前或配合大雾天气使用）">
+        <span>雾浓</span>
+        <select id="env-fog-level" class="env-select">
+          <option value="auto">自动</option>
+          <option value="none">无雾</option>
+          <option value="light">轻雾</option>
+          <option value="medium">中雾</option>
+          <option value="heavy">浓雾</option>
+          <option value="extreme">特大浓雾</option>
+        </select>
+      </label>
+      <label class="env-select-wrap" title="调节降雨强度与雨幕密度">
+        <span>雨势</span>
+        <select id="env-rain-level" class="env-select">
+          <option value="auto">自动</option>
+          <option value="0">无雨</option>
+          <option value="0.25">毛毛细雨</option>
+          <option value="0.75">中雨</option>
+          <option value="1.30">大雨</option>
+          <option value="1.90">倾盆暴雨</option>
+        </select>
+      </label>
+      <label class="env-select-wrap" title="调节闪电与打雷频率">
+        <span>雷电</span>
+        <select id="env-thunder-level" class="env-select">
+          <option value="auto">自动</option>
+          <option value="0">无雷</option>
+          <option value="0.45">稀疏远雷</option>
+          <option value="1.15">常规雷暴</option>
+          <option value="2.60">密集强雷暴</option>
+        </select>
+      </label>
+    </div>
+    <div class="env-status" id="env-status">正在加载 GTA 5 原生环境与日程表...</div>
+  </div>
+
+  <!-- Top-Right Telemetry + Radar -->
+  <div class="hud-panel stats-panel">
+    <div class="stat-row"><span>帧率</span><strong id="stat-fps">--</strong></div>
+    <div class="stat-row"><span>Draw Calls</span><strong id="stat-dc">--</strong></div>
+    <div class="stat-row"><span>三角面</span><strong id="stat-tris">--</strong></div>
+    <div class="stat-row"><span>显存资源</span><strong id="stat-gpu">--</strong></div>
+    <div class="stat-row"><span>激活区块</span><strong id="stat-chunks">--</strong></div>
+    <div class="stat-row"><span>道具 (裁剪/池)</span><strong id="stat-inst">--</strong></div>
+    <div class="stat-row"><span>LRU 缓存 / 释放</span><strong id="stat-unloads">0</strong></div>
+    <div class="stat-row"><span>相机坐标</span><strong id="stat-pos">--</strong></div>
+    <canvas id="radar-canvas" width="180" height="140"></canvas>
+  </div>
+
+  <!-- Click-to-Inspect Badge -->
+  <div id="inspect-badge" class="inspect-badge" style="display:none;"></div>
+
+  <!-- Bottom-Left Control Dock -->
+  <div class="hud-panel control-dock">
+    <div class="dock-row">
+      <span class="dock-label">视角:</span>
+      <button class="btn btn-mode active" id="btn-mode-orbit">鸟瞰</button>
+      <button class="btn btn-mode" id="btn-mode-walk">真实行走(WASD+Space)</button>
+      <button class="btn btn-mode" id="btn-mode-fly">飞行(QE)</button>
+    </div>
+    <div class="dock-row">
+      <span class="dock-label">视距:</span>
+      <button class="btn btn-range" id="btn-range-lite">近景 5x5</button>
+      <button class="btn btn-range active" id="btn-range-std">标准 3x3+9x9远景</button>
+      <button class="btn btn-range" id="btn-range-wide">广域 5x5+15x15远景</button>
+    </div>
+    <div class="dock-row">
+      <span class="dock-label">模型:</span>
+      <button class="btn btn-tier active" id="btn-tier-high">高模 High</button>
+      <button class="btn btn-tier" id="btn-tier-med">中模 Med</button>
+      <button class="btn btn-tier" id="btn-tier-low">低模 Low</button>
+      <button class="btn active" id="btn-toggle-lite">极速材质</button>
+      <button class="btn active" id="btn-toggle-grid">网格线</button>
+    </div>
+    <div class="dock-row" id="landmarks-row" style="display:none;">
+      <span class="dock-label">地标:</span>
+    </div>
+  </div>
+
+  <!-- Mobile Virtual Joystick -->
+  <div id="touch-joystick" class="touch-joystick" style="display:none;">
+    <div id="joy-knob" class="joy-knob"></div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <h2 id="loading-title">正在初始化流式世界索引...</h2>
+      <p id="loading-sub">加载 world_index.json 与 Meshopt 解码器</p>
+    </div>
+  </div>
+
+  <script src="libs/three.min.js"></script>
+  <script src="libs/OrbitControls.js"></script>
+  <script src="libs/meshopt_decoder.js"></script>
+  <script src="libs/GLTFLoader.js"></script>
+  <script src="js/TileStreamer.js"></script>
+  <script src="js/CameraController.js"></script>
+  <script src="js/EnvironmentSystem.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
