@@ -84,7 +84,7 @@ gta5-web3d/
 ### 1. 克隆仓库（含 `CodeWalker` 子模块）
 
 ```bash
-git clone --recursive https://github.com/CryptoTanz/gta5-web3d.git
+git clone --recursive https://github.com/TangiAI/gta5-web3d.git
 cd gta5-web3d
 ```
 
